@@ -2,6 +2,7 @@ package ru.netology.servlet;
 
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import ru.netology.controller.PostController;
+import ru.netology.exception.NotFoundException;
 import ru.netology.repository.PostRepository;
 import ru.netology.service.PostService;
 
@@ -16,8 +17,8 @@ public class MainServlet extends HttpServlet {
 
   @Override
   public void init() {
-    final var context = new AnnotationConfigApplicationContext("ru.netology");
-    final var controller = context.getBean("postController");
+    var context = new AnnotationConfigApplicationContext("ru.netology");
+    this.controller = context.getBean(PostController.class);
   }
 
   @Override
@@ -48,7 +49,11 @@ public class MainServlet extends HttpServlet {
         return;
       }
       resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-    } catch (Exception e) {
+    } catch (NotFoundException e) {
+      e.printStackTrace();
+      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    }
+    catch (Exception e) {
       e.printStackTrace();
       resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
